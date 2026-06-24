@@ -1,0 +1,20 @@
+#ifndef DHT22_H
+#define DHT22_H
+
+#include <Arduino.h>
+#include <DHT.h>
+
+class DHT22Sensor {
+public:
+    DHT22Sensor(uint8_t pin);
+    bool begin();
+    float readTemperature();
+    float readHumidity();
+    bool readData(float &temperature, float &humidity);
+    
+private:
+    DHT dht;
+    uint8_t pin;
+};
+
+#endif // DHT22_H

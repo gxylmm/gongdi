@@ -1,0 +1,51 @@
+#include "config.h"
+#include "ArduinoJson.h"
+
+void printWiFiStatus()
+{
+    Serial.print("MQTT Client ID: ");
+    Serial.println(MQTT_CLIENT_ID);
+}
+
+String generateRandomID()
+{
+    JsonDocument doc;
+    doc["id"] = MQTT_CLIENT_ID;
+    doc["timestamp"] = millis();
+    String output;
+    serializeJson(doc, output);
+    return output;
+}
+
+String formatSensorData(float temp, float humi, float pm25, int sound, bool pir)
+{
+    JsonDocument doc;
+    
+    doc["device"] = MQTT_CLIENT_ID;
+    doc["timestamp"] = millis();
+    
+    if (temp > -900) {
+        doc["temperature"] = temp;
+    } else {
+        doc["temperature"] = nullptr;
+    }
+    
+    if (humi > -900) {
+        doc["humidity"] = humi;
+    } else {
+        doc["humidity"] = nullptr;
+    }
+    
+    if (pm25 > -900) {
+        doc["pm25"] = pm25;
+    } else {
+        doc["pm25"] = nullptr;
+    }
+    
+    doc["sound_level"] = sound;
+    doc["pir_motion"] = pir;
+    
+    String output;
+    serializeJson(doc, output);
+    return output;
+}

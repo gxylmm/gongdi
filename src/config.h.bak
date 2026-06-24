@@ -1,0 +1,34 @@
+#ifndef CONFIG_H
+#define CONFIG_H
+
+// ====================== WiFi 配置 ======================
+#define WIFI_SSID "80"
+#define WIFI_PASSWORD "1234567890"
+
+// ====================== MQTT 配置 ======================
+#define MQTT_SERVER "broker.emqx.io"
+#define MQTT_PORT 1883
+#define MQTT_CLIENT_ID "esp32s3_construction_monitor_001"
+#define MQTT_TOPIC_DATA "construction/site/data"
+#define MQTT_TOPIC_CONTROL "construction/site/control"
+#define MQTT_TOPIC_CAMERA "construction/site/camera"
+#define MQTT_TOPIC_STATUS "construction/site/status"
+
+// ====================== 传感器配置 ======================
+// 传感器引脚配置
+const int DHT22_PIN = 1;           // DHT22 传感器引脚 (G1)
+const int PM25_RX_PIN = 16;        // PM2.5 传感器 RX 引脚
+const int PM25_TX_PIN = 17;        // PM2.5 传感器 TX 引脚
+const int SOUND_SENSOR_PIN = 9;    // 声音传感器引脚 (DO)
+const int PIR_SENSOR_PIN = 14;     // 人体红外传感器引脚，可选
+const int LED_STATUS_PIN = 48;     // 状态 LED 引脚
+
+// ====================== 系统参数 ======================
+#define SENSOR_INTERVAL 5000    // 传感器数据采集间隔 (ms)
+#define CAMERA_INTERVAL 30000   // 摄像头抓拍间隔 (ms)
+#define MQTT_RECONNECT_INTERVAL 5000 // MQTT 重连间隔 (ms)
+
+// ====================== 摄像头配置 ======================
+#define CAMERA_MODEL_AI_THINKER
+
+#endif // CONFIG_H

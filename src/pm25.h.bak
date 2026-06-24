@@ -1,0 +1,44 @@
+#ifndef PM25_H
+#define PM25_H
+
+#include <Arduino.h>
+#include <HardwareSerial.h>
+
+struct PMSData {
+    uint16_t framelen;
+    uint16_t pm10_standard;
+    uint16_t pm25_standard;
+    uint16_t pm100_standard;
+    uint16_t pm10_env;
+    uint16_t pm25_env;
+    uint16_t pm100_env;
+    uint16_t particles_03um;
+    uint16_t particles_05um;
+    uint16_t particles_10um;
+    uint16_t particles_25um;
+    uint16_t particles_50um;
+    uint16_t particles_100um;
+    uint16_t unused;
+    uint16_t checksum;
+};
+
+class PM25Sensor {
+public:
+    PM25Sensor(HardwareSerial &serial, int rxPin, int txPin);
+    bool begin();
+    bool readData(PMSData &data);
+    float getPM1_0();
+    float getPM2_5();
+    float getPM10();
+    void printData();
+    
+private:
+    HardwareSerial *serial;
+    int rxPin;
+    int txPin;
+    PMSData lastData;
+    bool validateChecksum(const uint8_t *data, uint16_t length);
+    uint16_t calculateChecksum(const uint8_t *data, uint16_t length);
+};
+
+#endif // PM25_H

@@ -1,0 +1,38 @@
+#ifndef CAMERA_MANAGER_H
+#define CAMERA_MANAGER_H
+
+#include "esp_camera.h"
+#include "camera_config.h"
+#include <WiFi.h>
+#include <WebServer.h>
+
+enum CameraStatus {
+    CAMERA_IDLE,
+    CAMERA_CAPTURING,
+    CAMERA_UPLOADING,
+    CAMERA_ERROR
+};
+
+class CameraManager {
+public:
+    CameraManager();
+    ~CameraManager();
+    
+    bool begin();
+    bool capture();
+    camera_fb_t* getFrameBuffer();
+    void freeFrameBuffer();
+    CameraStatus getStatus();
+    size_t getImageSize();
+    uint32_t getImageWidth();
+    uint32_t getImageHeight();
+    
+private:
+    camera_fb_t* fb = nullptr;
+    CameraStatus status = CAMERA_IDLE;
+    WebServer* server = nullptr;
+    
+    bool setupCamera();
+};
+
+#endif // CAMERA_MANAGER_H

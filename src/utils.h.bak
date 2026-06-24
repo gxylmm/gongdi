@@ -1,0 +1,12 @@
+#ifndef UTILS_H
+#define UTILS_H
+
+#include <Arduino.h>
+#include <WiFi.h>
+#include <ArduinoJson.h>
+
+// º¯ÊıÉùÃ÷
+void printWiFiStatus();
+String formatSensorData(float temp, float humi, float pm25, int sound, bool pir);
+
+#endif // UTILS_H

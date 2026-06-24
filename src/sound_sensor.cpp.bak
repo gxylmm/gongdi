@@ -1,0 +1,23 @@
+#include "sound_sensor.h"
+
+SoundSensor::SoundSensor(int pin) : pin(pin) {}
+
+void SoundSensor::begin() {
+    pinMode(pin, INPUT);
+    Serial.println("声音传感器初始化完成（数字模式）");
+}
+
+bool SoundSensor::readDigital() {
+    return digitalRead(pin) == HIGH;
+}
+
+int SoundSensor::getSoundLevel() {
+    // 对于数字输出，HIGH表示检测到声音
+    // 返回0-100的模拟值
+    return readDigital() ? 100 : 0;
+}
+
+bool SoundSensor::isSoundDetected(int threshold) {
+    // 数字传感器，HIGH表示检测到声音
+    return readDigital();
+}

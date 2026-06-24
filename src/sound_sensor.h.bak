@@ -1,0 +1,18 @@
+#ifndef SOUND_SENSOR_H
+#define SOUND_SENSOR_H
+
+#include <Arduino.h>
+
+class SoundSensor {
+public:
+    SoundSensor(int pin);
+    void begin();
+    bool readDigital();  // 读取数字输出
+    int getSoundLevel(); // 转换为模拟值（0-100）
+    bool isSoundDetected(int threshold = 30);
+    
+private:
+    int pin;
+};
+
+#endif // SOUND_SENSOR_H

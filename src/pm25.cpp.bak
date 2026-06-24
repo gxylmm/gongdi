@@ -1,0 +1,103 @@
+#include "pm25.h"
+
+PM25Sensor::PM25Sensor(HardwareSerial &serial, int rxPin, int txPin) 
+    : serial(&serial), rxPin(rxPin), txPin(txPin) {
+    memset(&lastData, 0, sizeof(PMSData));
+}
+
+bool PM25Sensor::begin() {
+    serial->begin(9600, SERIAL_8N1, rxPin, txPin);
+    delay(1000);
+    
+    // 清空缓冲区
+    while (serial->available()) {
+        serial->read();
+    }
+    
+    Serial.println("PM2.5传感器串口已初始化");
+    return true;
+}
+
+bool PM25Sensor::validateChecksum(const uint8_t *data, uint16_t length) {
+    if (length < 2) return false;
+    
+    uint16_t checksum = (data[length - 2] << 8) | data[length - 1];
+    uint16_t calculated = calculateChecksum(data, length);
+    
+    return checksum == calculated;
+}
+
+uint16_t PM25Sensor::calculateChecksum(const uint8_t *data, uint16_t length) {
+    uint16_t sum = 0;
+    for (uint16_t i = 0; i < length - 2; i++) {
+        sum += data[i];
+    }
+    return sum;
+}
+
+bool PM25Sensor::readData(PMSData &data) {
+    uint8_t buffer[32];
+    uint16_t index = 0;
+    unsigned long startTime = millis();
+    
+    // 等待数据头
+    while (millis() - startTime < 2000) {
+        if (serial->available()) {
+            uint8_t c = serial->read();
+            
+            if (index == 0 && c != 0x42) continue;
+            if (index == 1 && c != 0x4D) {
+                index = 0;
+                continue;
+            }
+            
+            buffer[index++] = c;
+            
+            if (index >= 32) {
+                if (validateChecksum(buffer, 32)) {
+                    data.framelen = (buffer[2] << 8) | buffer[3];
+                    data.pm10_standard = (buffer[4] << 8) | buffer[5];
+                    data.pm25_standard = (buffer[6] << 8) | buffer[7];
+                    data.pm100_standard = (buffer[8] << 8) | buffer[9];
+                    data.pm10_env = (buffer[10] << 8) | buffer[11];
+                    data.pm25_env = (buffer[12] << 8) | buffer[13];
+                    data.pm100_env = (buffer[14] << 8) | buffer[15];
+                    data.particles_03um = (buffer[16] << 8) | buffer[17];
+                    data.particles_05um = (buffer[18] << 8) | buffer[19];
+                    data.particles_10um = (buffer[20] << 8) | buffer[21];
+                    data.particles_25um = (buffer[22] << 8) | buffer[23];
+                    data.particles_50um = (buffer[24] << 8) | buffer[25];
+                    data.particles_100um = (buffer[26] << 8) | buffer[27];
+                    data.unused = (buffer[28] << 8) | buffer[29];
+                    data.checksum = (buffer[30] << 8) | buffer[31];
+                    
+                    lastData = data;
+                    return true;
+                }
+                index = 0;
+            }
+        }
+    }
+    
+    return false;
+}
+
+float PM25Sensor::getPM1_0() {
+    return lastData.pm10_standard;
+}
+
+float PM25Sensor::getPM2_5() {
+    return lastData.pm25_standard;
+}
+
+float PM25Sensor::getPM10() {
+    return lastData.pm100_standard;
+}
+
+void PM25Sensor::printData() {
+    Serial.println("=== PM2.5传感器数据 ===");
+    Serial.printf("PM1.0: %.1f μg/m?\n", getPM1_0());
+    Serial.printf("PM2.5: %.1f μg/m?\n", getPM2_5());
+    Serial.printf("PM10: %.1f μg/m?\n", getPM10());
+    Serial.println("=======================");
+}

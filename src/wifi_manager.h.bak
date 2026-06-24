@@ -1,0 +1,23 @@
+#ifndef WIFI_MANAGER_H
+#define WIFI_MANAGER_H
+
+#include <Arduino.h>
+#include <WiFi.h>
+
+class WiFiManager {
+public:
+    WiFiManager(const char* ssid, const char* password);
+    bool connect(unsigned long timeout = 15000);
+    void disconnect();
+    bool isConnected();
+    String getIPAddress();
+    void setReconnectInterval(unsigned long interval);
+    
+private:
+    const char* _ssid;
+    const char* _password;
+    unsigned long _reconnectInterval = 30000; // 30√Î÷ÿ¡¨º‰∏Ù
+    unsigned long _lastReconnectTime = 0;
+};
+
+#endif

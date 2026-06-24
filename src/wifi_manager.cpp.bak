@@ -1,0 +1,51 @@
+#include "wifi_manager.h"
+#include "Arduino.h"
+
+WiFiManager::WiFiManager(const char* ssid, const char* password) 
+    : _ssid(ssid), _password(password) {}
+
+bool WiFiManager::connect(unsigned long timeout) {
+    Serial.println("Connecting to WiFi...");
+    Serial.print("SSID: ");
+    Serial.println(_ssid);
+    
+    WiFi.begin(_ssid, _password);
+    
+    unsigned long startTime = millis();
+    while (WiFi.status() != WL_CONNECTED && millis() - startTime < timeout) {
+        delay(500);
+        Serial.print(".");
+    }
+    
+    if (WiFi.status() == WL_CONNECTED) {
+        Serial.println();
+        Serial.println("WiFi connected!");
+        Serial.print("IP address: ");
+        Serial.println(WiFi.localIP());
+        return true;
+    } else {
+        Serial.println();
+        Serial.println("WiFi connection failed");
+        return false;
+    }
+}
+
+void WiFiManager::disconnect() {
+    WiFi.disconnect(true);
+    WiFi.mode(WIFI_OFF);
+}
+
+bool WiFiManager::isConnected() {
+    return WiFi.status() == WL_CONNECTED;
+}
+
+String WiFiManager::getIPAddress() {
+    if (isConnected()) {
+        return WiFi.localIP().toString();
+    }
+    return "0.0.0.0";
+}
+
+void WiFiManager::setReconnectInterval(unsigned long interval) {
+    _reconnectInterval = interval;
+}

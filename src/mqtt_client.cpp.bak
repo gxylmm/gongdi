@@ -1,0 +1,75 @@
+#include "mqtt_client.h"
+#include "Arduino.h"
+
+MQTTClient::MQTTClient(WiFiManager &wifi, const char* broker, int port, const char* clientId)
+    : _wifi(wifi), _broker(broker), _port(port), _clientId(clientId),
+      _mqttClient(_wifiClient) {
+    _mqttClient.setServer(_broker, _port);
+}
+
+bool MQTTClient::connect(const char* username, const char* password) {
+    Serial.println("Connecting to MQTT broker...");
+    Serial.print("Broker: ");
+    Serial.println(_broker);
+    Serial.print("Port: ");
+    Serial.println(_port);
+    
+    if (username && password) {
+        return _mqttClient.connect(_clientId, username, password);
+    } else {
+        return _mqttClient.connect(_clientId);
+    }
+}
+
+bool MQTTClient::publish(const char* topic, const char* payload) {
+    if (!isConnected()) {
+        Serial.println("MQTT not connected, cannot publish");
+        return false;
+    }
+    
+    bool success = _mqttClient.publish(topic, payload);
+    if (success) {
+        Serial.print("Published to ");
+        Serial.print(topic);
+        Serial.print(": ");
+        Serial.println(payload);
+    } else {
+        Serial.println("Publish failed");
+    }
+    return success;
+}
+
+bool MQTTClient::subscribe(const char* topic) {
+    if (!isConnected()) {
+        Serial.println("MQTT not connected, cannot subscribe");
+        return false;
+    }
+    
+    bool success = _mqttClient.subscribe(topic);
+    if (success) {
+        Serial.print("Subscribed to: ");
+        Serial.println(topic);
+    } else {
+        Serial.println("Subscribe failed");
+    }
+    return success;
+}
+
+void MQTTClient::loop() {
+    if (_wifi.isConnected() && !isConnected()) {
+        Serial.println("WiFi connected but MQTT disconnected, reconnecting...");
+        if (connect()) {
+            Serial.println("MQTT reconnected");
+        }
+    }
+    
+    _mqttClient.loop();
+}
+
+bool MQTTClient::isConnected() {
+    return _mqttClient.connected();
+}
+
+void MQTTClient::setCallback(MQTT_CALLBACK_SIGNATURE) {
+    _mqttClient.setCallback(callback);
+}

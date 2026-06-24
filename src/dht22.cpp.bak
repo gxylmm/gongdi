@@ -1,0 +1,54 @@
+#include "dht22.h"
+
+DHT22Sensor::DHT22Sensor(uint8_t pin) : dht(pin, DHT22), pin(pin) {}
+
+bool DHT22Sensor::begin() {
+    pinMode(pin, INPUT_PULLUP);
+    dht.begin();
+    delay(2000);
+    
+    // 测试读取
+    float temp = dht.readTemperature();
+    float hum = dht.readHumidity();
+    
+    if (isnan(temp) || isnan(hum)) {
+        Serial.println("DHT22初始化失败");
+        return false;
+    }
+    
+    Serial.println("DHT22初始化成功");
+    return true;
+}
+
+float DHT22Sensor::readTemperature() {
+    float temperature = dht.readTemperature();
+    
+    if (isnan(temperature)) {
+        Serial.println("DHT22读取温度失败");
+        return -999.0;
+    }
+    
+    return temperature;
+}
+
+float DHT22Sensor::readHumidity() {
+    float humidity = dht.readHumidity();
+    
+    if (isnan(humidity)) {
+        Serial.println("DHT22读取湿度失败");
+        return -999.0;
+    }
+    
+    return humidity;
+}
+
+bool DHT22Sensor::readData(float &temperature, float &humidity) {
+    temperature = readTemperature();
+    humidity = readHumidity();
+    
+    if (temperature == -999.0 || humidity == -999.0) {
+        return false;
+    }
+    
+    return true;
+}
